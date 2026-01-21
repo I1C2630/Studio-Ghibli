@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ジブリのおすすめ映画</title>
+    <style>
+        /* --- 全体の設定 --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+            color: #333;
+            overflow-x: hidden; /* 横スクロール防止 */
+            line-height: 1.8;
+        }
+
+        /* 背景の設定（固定せず、セクションごとに変える） */
+        .section {
+            padding: 80px 20px;
+            min-height: 80vh; /* 画面の80%くらいの高さ */
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background-color 0.5s;
+        }
+
+        /* --- タイトル部分 --- */
+        #hero {
+            background: linear-gradient(120deg, #a8e063 0%, #56ab2f 100%); /* 緑のグラデーション（トトロの森のような） */
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3rem; /* とても大きな文字 */
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        p.intro {
+            font-size: 1.2rem;
+            background: rgba(255,255,255,0.8);
+            padding: 20px;
+            border-radius: 20px;
+            max-width: 600px;
+        }
+
+        /* --- ランキングまとめ部分 --- */
+        #ranking-summary {
+            background-color: #fff8e1; /* やさしいクリーム色 */
+        }
+
+        .ranking-list {
+            list-style: none;
+            padding: 0;
+            font-size: 1.5rem;
+            text-align: left;
+            background: #fff;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .ranking-item {
+            margin: 20px 0;
+            opacity: 0; /* 最初は隠す */
+            transform: translateX(100px); /* 右にずらしておく */
+            transition: all 1s ease;
+        }
+        
+        /* 動きが出た後のクラス */
+        .ranking-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* メダルの装飾 */
+        .gold {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 1.8rem;
+            text-shadow: 1px 1px 0 #000;
+            border-bottom: 4px solid #d4af37;
+        }
+        .silver {
+            color: #a0a0a0;
+            font-weight: bold;
+            font-size: 1.6rem;
+            text-shadow: 1px 1px 0 #000;
+            border-bottom: 4px solid #a0a0a0;
+        }
+        .bronze {
+            color: #cd7f32;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 0 #000;
+            border-bottom: 4px solid #cd7f32;
+        }
+
+        /* --- 各映画の詳細セクション --- */
+        .movie-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateY(100px); /* 下から登場 */
+            transition: all 1.2s ease-out;
+            z-index: 2; /* 図形より前に出す */
+        }
+
+        .movie-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .movie-title {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            border-bottom: 3px dashed #ccc;
+            padding-bottom: 10px;
+        }
+
+        .movie-content {
+            font-size: 1.2rem;
+            text-align: left;
+        }
+
+        .highlight {
+            background: linear-gradient(transparent 60%, #ffff00 60%);
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+
+        .emoji-icon {
+            font-size: 3rem;
+            display: block;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        /* --- 背景の図形（動き用） --- */
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.6;
+            z-index: 1;
+            transition: transform 2s ease-in-out;
+        }
+        
+        /* ゆっくり動かすアニメーション */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* --- 各順位の色設定 --- */
+
+        /* 1位：もののけ姫（深い森と赤） */
+        #rank1 {
+            background: linear-gradient(to bottom, #2b5876, #4e4376); /* 神秘的な夜の森 */
+            background-color: #2E8B57;
+        }
+        #rank1 .movie-title { color: #8B0000; border-color: #8B0000; } /* 赤いアクセント */
+        #rank1 .shape { background: #90EE90; } /* 薄い緑の玉 */
+
+        /* 2位：千と千尋（赤と金、不思議な街） */
+        #rank2 {
+            background: linear-gradient(to right, #ff9966, #ff5e62); /* 夕暮れの不思議な色 */
+        }
+        #rank2 .movie-title { color: #B22222; border-color: #FFD700; }
+        #rank2 .shape { background: #FFD700; border-radius: 10%; } /* 金色の四角 */
+
+        /* 3位：カリオストロ（青空と黄色） */
+        #rank3 {
+            background: linear-gradient(to top, #48c6ef 0%, #6f86d6 100%); /* 爽やかな青空 */
+        }
+        #rank3 .movie-title { color: #006400; border-color: #FF4500; }
+        #rank3 .shape { background: #FFFACD; } /* クリーム色の雲のような丸 */
+
+        /* --- トップに戻るボタン --- */
+        #back-to-top {
+            position: fixed;
+            top: -100px; /* 最初は画面の上に隠しておく */
+            right: 20px;
+            background-color: #ff6b6b;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border: none;
+            transition: top 0.5s ease, transform 0.2s;
+            z-index: 100;
+            font-size: 1.1rem;
+        }
+        
+        #back-to-top:hover {
+            transform: scale(1.1); /* マウスが乗ると少し大きくなる */
+            background-color: #ff4757;
+        }
+
+        #back-to-top.show {
+            top: 20px; /* クラスがつくと上から降りてくる */
+        }
+
+        /* レスポンシブ対応（スマホなど） */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .movie-card { padding: 20px; }
+            .gold, .silver, .bronze { font-size: 1.2rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="hero" class="section">
+        <div class="shape" style="top: 10%; left: 10%; width: 100px; height: 100px; background: rgba(255,255,255,0.3); animation: float 3s infinite;"></div>
+        <div class="shape" style="bottom: 20%; right: 10%; width: 150px; height: 150px; background: rgba(255,255,255,0.2); animation: float 4s infinite;"></div>
+        
+        <h1>ジブリのおすすめ映画</h1>
+        <p class="intro">
+            こどもから おとなまで、みんなが わくわくする<br>
+            ジブリの えいがを しょうかいします。<br>
+            したに スクロールして みてね！👇
+        </p>
+    </div>
+
+    <div id="ranking-summary" class="section">
+        <ul class="ranking-list">
+            <li class="ranking-item">
+                <span class="gold">１位 👑 もののけ姫</span>
+            </li>
+            <li class="ranking-item">
+                <span class="silver">２位 ✨ 千と千尋の神隠し</span>
+            </li>
+            <li class="ranking-item">
+                <span class="bronze">３位 🏰 ルパン三世 カリオストロの城</span>
+            </li>
+        </ul>
+    </div>
+
+    <div id="rank1" class="section">
+        <div class="shape" style="top: 50px; left: -50px; width: 300px; height: 300px;"></div>
+        <div class="shape" style="bottom: 50px; right: -50px; width: 200px; height: 200px;"></div>
+
+        <div class="movie-card">
+            <span class="emoji-icon">🐺🌳👸</span>
+            <h2 class="movie-title">１位　もののけ姫</h2>
+            <div class="movie-content">
+                <p><strong>【あらすじ】</strong><br>
+                むかしむかしの 日本の森。<br>
+                村を守るために旅に出た少年「アシタカ」は、山犬（やまいぬ）に育てられた人間の少女「サン」に出会います。<br>
+                森をこわそうとする人間と、森を守ろうとする神さまたち。アシタカはそのあいだで、<span class="highlight">「ともに生きる」</span>方法をさがします。</p>
+                
+                <p><strong>【見た人の感想】</strong><br>
+                「生きることの大切さを学びました！」<br>
+                「シシ神さまの森がとてもきれいで、<span class="highlight">音楽も最高</span>でした。」<br>
+                「サンとアシタカの強さに感動しました。」</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="rank2" class="section">
+        <div class="shape" style="top: 20%; left: 10%; width: 100px; height: 100px; border-radius: 10px;"></div>
+        <div class="shape" style="bottom: 10%; right: 20%; width: 180px; height: 180px; border-radius: 20px;"></div>
+
+        <div class="movie-card">
+            <span class="emoji-icon">🐉♨️🐖</span>
+            <h2 class="movie-title">２位　千と千尋の神隠し</h2>
+            <div class="movie-content">
+                <p><strong>【あらすじ】</strong><br>
+                10歳の女の子「千尋（ちひろ）」は、引っ越しのとちゅうで、神さまたちが疲れをいやす不思議な温泉街（おんせんがい）に迷い込みます。<br>
+                豚（ぶた）にされてしまったお父さんとお母さんを助けるため、千尋は魔女の「湯婆婆（ゆばーば）」のもとで<span class="highlight">一生けんめい働きます。</span></p>
+                
+                <p><strong>【見た人の感想】</strong><br>
+                「カオナシやハクなど、不思議なキャラクターがたくさん出てきてワクワクしました！」<br>
+                「千尋がだんだん<span class="highlight">強くたくましくなっていく姿</span>に応援したくなりました。」<br>
+                「おにぎりを食べるシーンで涙が出ました。」</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="rank3" class="section">
+        <div class="shape" style="top: 100px; right: 50px; width: 250px; height: 250px; background: rgba(255,255,255,0.4);"></div>
+
+        <div class="movie-card">
+            <span class="emoji-icon">🚗🏰💍</span>
+            <h2 class="movie-title">３位　ルパン三世 カリオストロの城</h2>
+            <div class="movie-content">
+                <p><strong>【あらすじ】</strong><br>
+                大泥棒（おおどろぼう）の「ルパン三世」は、幻の偽札（にせさつ）の謎を追って、カリオストロ公国という小さな国へ向かいます。<br>
+                そこで、お城に閉じ込められたお姫様「クラリス」を助けるために、仲間たちと協力して<span class="highlight">大冒険</span>を繰り広げます！</p>
+                
+                <p><strong>【見た人の感想】</strong><br>
+                「ルパンがとにかくカッコイイ！」<br>
+                「車でのアクションシーンが<span class="highlight">スピード感があってたのしい</span>です。」<br>
+                「最後のセリフがおしゃれで、大人になっても大好きです。」</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" style="background-color: #f0f0f0;">
+        <h2>見てくれてありがとう！</h2>
+        <p>あなたの好きなジブリ映画は見つかりましたか？</p>
+    </div>
+
+    <button id="back-to-top" onclick="scrollToTop()">▲ １番上にもどる</button>
+
+    <script>
+        // --- 動きをつけるためのプログラム ---
+
+        // 1. スクロールしたら要素を表示させる仕組み
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                // 画面に入ってきたら 'visible' というクラスをつける
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.2 // 要素が20%見えたら反応する
+        });
+
+        // 監視したい要素を登録（ランキングリストと映画カード）
+        document.querySelectorAll('.ranking-item, .movie-card').forEach(el => {
+            observer.observe(el);
+        });
+
+
+        // 2. 「トップへ戻るボタン」の動き
+        const backToTopBtn = document.getElementById('back-to-top');
+
+        // 画面をスクロールしたときの動き
+        window.addEventListener('scroll', () => {
+            // 上から300px以上スクロールしたらボタンを表示
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        });
+
+        // ボタンを押したときに一番上に戻る動き
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth' // スルッと動く
+            });
+        }
+    </script>
+</body>
+</html>
